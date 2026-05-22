@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ART Brief — Goo Goo Clash @ SIGGRAPH 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --orange:#ff5b3a; --blue:#4d8aff; --navy:#0a1020; --navy2:#141f3a;
+    --ink:#e8eefc; --muted:#8ea2c8; --line:rgba(255,255,255,.12);
+  }
+  html,body{height:100%;}
+  body{
+    font-family:'Prompt',sans-serif; background:var(--navy); color:var(--ink);
+    overflow:hidden;
+  }
+  /* ── deck ── */
+  .deck{position:relative;width:100vw;height:100vh;}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:6vh 7vw;opacity:0;transition:opacity .4s ease;
+    background:radial-gradient(ellipse at 70% 20%,#16203c 0%,var(--navy) 60%);
+  }
+  .slide.active{display:flex;opacity:1;}
+  .slide::before{ /* aurora */
+    content:"";position:absolute;width:60vw;height:60vw;border-radius:50%;
+    background:var(--orange);filter:blur(180px);opacity:.16;top:-25vw;right:-20vw;pointer-events:none;
+  }
+  .slide::after{
+    content:"";position:absolute;width:55vw;height:55vw;border-radius:50%;
+    background:var(--blue);filter:blur(180px);opacity:.14;bottom:-25vw;left:-18vw;pointer-events:none;
+  }
+  .inner{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;}
+
+  .kicker{font-family:'JetBrains Mono',monospace;font-size:.85rem;letter-spacing:.28em;
+          color:var(--orange);text-transform:uppercase;margin-bottom:1.2rem;}
+  h1{font-family:'Prompt',sans-serif;font-weight:800;font-size:clamp(2.4rem,6vw,5rem);line-height:1;
+     letter-spacing:.01em;}
+  h2{font-family:'Prompt',sans-serif;font-weight:800;font-size:clamp(1.8rem,4vw,3rem);line-height:1.05;
+     margin-bottom:2rem;}
+  .accent{color:var(--orange);}
+  .blue{color:var(--blue);}
+  p.lead{font-size:clamp(1rem,1.7vw,1.4rem);color:var(--muted);max-width:46ch;line-height:1.6;}
+
+  /* cover */
+  .cover-logo{width:min(34vw,340px);margin-bottom:2.5rem;filter:drop-shadow(0 10px 50px rgba(255,91,58,.35));}
+  .cover .sub{font-size:clamp(1rem,2vw,1.5rem);color:var(--muted);margin-top:1rem;letter-spacing:.04em;}
+  .badge{display:inline-block;margin-top:2rem;padding:.5rem 1.2rem;border:1px solid var(--orange);
+         border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--orange);
+         letter-spacing:.15em;}
+
+  /* cards grid */
+  .grid{display:grid;gap:1.2rem;margin-top:1rem;}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr);}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr);}
+  .card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;
+        padding:1.5rem 1.6rem;backdrop-filter:blur(8px);}
+  .card .num{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--orange);letter-spacing:.2em;}
+  .card h3{font-family:'Prompt';font-weight:700;font-size:1.25rem;margin:.4rem 0 .6rem;}
+  .card p{color:var(--muted);font-size:.98rem;line-height:1.55;}
+  .card .big{font-family:'Prompt';font-weight:800;font-size:2rem;color:var(--ink);}
+
+  ul.spec{list-style:none;margin-top:.5rem;}
+  ul.spec li{padding:.55rem 0;border-bottom:1px solid var(--line);font-size:1.05rem;display:flex;
+             justify-content:space-between;gap:1rem;}
+  ul.spec li b{color:var(--ink);font-weight:700;}
+  ul.spec li span{color:var(--orange);font-family:'JetBrains Mono',monospace;font-weight:700;text-align:right;}
+
+  .check li{padding:.5rem 0;font-size:1.08rem;color:var(--ink);display:flex;gap:.7rem;align-items:flex-start;}
+  .check li::before{content:"▸";color:var(--orange);font-weight:700;}
+  .x li::before{content:"✕";color:#ff6b6b;}
+  .ok li::before{content:"✓";color:#5fd38a;}
+
+  /* sign mock */
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;height:100%;}
+  .signbox{aspect-ratio:22/28;max-height:62vh;margin:auto;border-radius:14px;
+    background:radial-gradient(ellipse at 50% 30%,#1a2744 0%,#0a1020 70%);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:8% 6%;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5);position:relative;overflow:hidden;}
+  .signbox .sg{position:absolute;width:70%;height:70%;border-radius:50%;filter:blur(60px);opacity:.4;}
+  .signbox .sg1{background:var(--orange);top:-20%;left:-20%;}
+  .signbox .sg2{background:var(--blue);bottom:-20%;right:-20%;}
+  .signbox > *{position:relative;z-index:2;text-align:center;}
+  .signbox .st{font-family:'JetBrains Mono';font-size:.6rem;letter-spacing:.2em;color:#8ea8d8;}
+  .signbox .logozone{width:62%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+                     border:2px dashed rgba(255,91,58,.5);border-radius:10px;}
+  .signbox .logozone img{max-width:88%;max-height:88%;object-fit:contain;}
+  .signbox .lz-label{font-family:'JetBrains Mono';font-size:.5rem;color:var(--orange);position:absolute;}
+  .signbox .tag{font-family:'Prompt';font-weight:800;font-size:.85rem;color:#fff;line-height:1.2;}
+  .signbox .by{font-size:.6rem;color:#9fb4d8;letter-spacing:.1em;}
+
+  /* swatches */
+  .swatches{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem;}
+  .sw{width:120px;height:120px;border-radius:14px;display:flex;flex-direction:column;
+      justify-content:flex-end;padding:.7rem;font-family:'JetBrains Mono';font-size:.72rem;font-weight:700;}
+  .fonts{margin-top:1.5rem;}
+  .fonts .fr{font-family:'Prompt';font-weight:800;font-size:2rem;}
+  .fonts .fc{font-family:'Prompt';font-size:1.4rem;font-weight:500;}
+  .fonts small{color:var(--muted);font-family:'JetBrains Mono';font-size:.75rem;display:block;margin-top:.2rem;}
+
+  /* timeline */
+  .timeline{display:flex;gap:0;margin-top:2rem;}
+  .tl{flex:1;text-align:center;position:relative;padding-top:2rem;}
+  .tl::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:var(--line);}
+  .tl .dot{position:absolute;top:0;left:50%;transform:translateX(-50%);width:14px;height:14px;
+           border-radius:50%;background:var(--muted);}
+  .tl.hot .dot{background:var(--orange);box-shadow:0 0 16px var(--orange);}
+  .tl .d{font-family:'Prompt';font-weight:800;font-size:1.3rem;}
+  .tl.hot .d{color:var(--orange);}
+  .tl .l{color:var(--muted);font-size:.9rem;margin-top:.3rem;}
+
+  /* nav */
+  .nav{position:fixed;bottom:3vh;right:3vw;z-index:50;display:flex;gap:.6rem;align-items:center;}
+  .nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--ink);font-size:1.2rem;cursor:pointer;
+    transition:.2s;}
+  .nav button:hover{background:var(--orange);border-color:var(--orange);}
+  .counter{position:fixed;bottom:3vh;left:3vw;z-index:50;font-family:'JetBrains Mono';
+    font-size:.85rem;color:var(--muted);}
+  .counter b{color:var(--orange);}
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--orange);z-index:60;transition:width .4s;}
+  .hint{position:fixed;bottom:3vh;left:50%;transform:translateX(-50%);z-index:50;
+    font-family:'JetBrains Mono';font-size:.72rem;color:var(--muted);opacity:.6;}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 COVER -->
+  <section class="slide active cover">
+    <div class="inner" style="justify-content:center;align-items:flex-start;">
+      <img src="images/logo-game.png" class="cover-logo" alt="Goo Goo Clash">
+      <div class="kicker">ART Brief · Production Package</div>
+      <h1>กราฟิกที่ต้องเตรียม<br><span class="accent">SIGGRAPH 2026</span></h1>
+      <div class="sub">Goo Goo Clash · Immersive Pavilion · Los Angeles</div>
+      <div class="badge">FIRST THAI TEAM · 20-23 JULY 2026</div>
+    </div>
+  </section>
+
+  <!-- 2 MISSION -->
+  <section class="slide">
+    <div class="inner" style="justify-content:center;">
+      <div class="kicker">01 · Context</div>
+      <h2>เราไปโชว์ที่ <span class="accent">งานกราฟิกที่ใหญ่ที่สุดในโลก</span></h2>
+      <p class="lead">SIGGRAPH 2026 — งานประชุม Computer Graphics ระดับโลก ที่ LA
+      Goo Goo Clash ได้รับเลือกเข้า <b style="color:#fff">Immersive Pavilion</b>
+      เป็นทีมไทยทีมแรก เรามี booth ขนาด 15×15 ฟุต ให้โชว์เกม Mixed Reality
+      ต่อหน้านักพัฒนา + สื่อ + investor ทั่วโลก</p>
+      <div class="grid cols-3" style="margin-top:2.5rem;">
+        <div class="card"><div class="num">VENUE</div><div class="big">LACC</div><p>LA Convention Center, West Hall</p></div>
+        <div class="card"><div class="num">BOOTH</div><div class="big">15×15 ft</div><p>Immersive Pavilion · drape 3 ด้าน</p></div>
+        <div class="card"><div class="num">AUDIENCE</div><div class="big">Global</div><p>Devs · press · investors</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 WHAT WE NEED -->
+  <section class="slide">
+    <div class="inner" style="justify-content:center;">
+      <div class="kicker">02 · Deliverables</div>
+      <h2>ทีม ART ต้องทำ <span class="accent">2 ชิ้นหลัก</span></h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="num">PRIORITY · DEADLINE 5 JUN</div>
+          <h3>① Additional Booth Sign</h3>
+          <p>ป้ายตั้งหน้า booth — ป้ายเดียวที่เราใส่ logo + branding เองได้
+          (ป้าย official ที่ SIGGRAPH ทำให้ <b style="color:#ff6b6b">ห้ามมี logo</b>)</p>
+        </div>
+        <div class="card">
+          <div class="num">OPTIONAL · ENHANCE BOOTH</div>
+          <h3>② On-Screen / Booth Graphics</h3>
+          <p>กราฟิกบนจอ spectator · loop video · key visual ตกแต่ง booth
+          (logo บนจอจำกัด 6×6 นิ้ว)</p>
+        </div>
+      </div>
+      <p class="lead" style="margin-top:2rem;">💡 ชิ้นที่ <b style="color:#fff">บังคับ</b> คือ <span class="accent">Additional Sign</span> — ต้องส่งโรงพิมพ์ Freeman ก่อน 5 มิ.ย.</p>
+    </div>
+  </section>
+
+  <!-- 4 SIGN SPEC -->
+  <section class="slide">
+    <div class="inner">
+      <div class="kicker">03 · Deliverable ① — Spec</div>
+      <h2>Additional Sign — <span class="accent">ข้อกำหนด</span></h2>
+      <div class="twocol">
+        <div>
+          <ul class="spec">
+            <li><b>ขนาดป้าย</b><span>22 × 28 in</span></li>
+            <li><b>แนว</b><span>Portrait (ตั้ง)</span></li>
+            <li><b>Logo area สูงสุด</b><span>12 × 12 in</span></li>
+            <li><b>Logo บนจอ (ถ้ามี)</b><span>≤ 6 × 6 in</span></li>
+            <li><b>Resolution</b><span>150 DPI</span></li>
+            <li><b>ไฟล์ส่งพิมพ์</b><span>PDF / PNG</span></li>
+            <li><b>Deadline</b><span>5 JUN 2026</span></li>
+          </ul>
+          <p class="lead" style="margin-top:1.5rem;font-size:1rem;">📧 ส่งไฟล์ไปโรงพิมพ์: <b class="blue">Theresa.OBrien-Viceral@freeman.com</b></p>
+        </div>
+        <div class="signbox">
+          <div class="sg sg1"></div><div class="sg sg2"></div>
+          <div class="st">SIGGRAPH 2026 · IMMERSIVE PAVILION</div>
+          <div class="logozone">
+            <img src="images/logo-game.png" alt="logo">
+          </div>
+          <div class="tag">A CO-LOCATED MIXED<br>REALITY VE-SPORT</div>
+          <div class="by">FORTAL INTERACTIVE · CHIANG MAI</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 BRAND KIT -->
+  <section class="slide">
+    <div class="inner" style="justify-content:center;">
+      <div class="kicker">04 · Brand Kit</div>
+      <h2>ใช้ <span class="accent">Brand Language</span> เดิมของ Goo Goo Clash</h2>
+      <div class="twocol" style="align-items:flex-start;">
+        <div>
+          <p class="lead" style="font-size:1rem;margin-bottom:.5rem;">COLOR PALETTE</p>
+          <div class="swatches">
+            <div class="sw" style="background:#ff5b3a;color:#fff;">#FF5B3A<br>Orange</div>
+            <div class="sw" style="background:#4d8aff;color:#fff;">#4D8AFF<br>Blue</div>
+            <div class="sw" style="background:#0a1020;color:#fff;border:1px solid #333;">#0A1020<br>Navy</div>
+            <div class="sw" style="background:#e8eefc;color:#0a1020;">#E8EEFC<br>Ink</div>
+          </div>
+        </div>
+        <div>
+          <p class="lead" style="font-size:1rem;">TYPOGRAPHY</p>
+          <div class="fonts">
+            <div class="fr">GOO GOO CLASH</div>
+            <small>Russo One — Headings / Logo</small>
+            <div class="fc" style="margin-top:1rem;">Mixed Reality VE-Sport</div>
+            <small>Chakra Petch — Body / Tagline</small>
+          </div>
+          <p class="lead" style="font-size:.95rem;margin-top:1.5rem;">🎨 Theme: dark cinematic + aurora glow · เน้น energy + futuristic</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 RULES -->
+  <section class="slide">
+    <div class="inner" style="justify-content:center;">
+      <div class="kicker">05 · SIGGRAPH Rules</div>
+      <h2>กติกาที่ <span class="accent">ห้ามพลาด</span></h2>
+      <div class="twocol" style="align-items:flex-start;">
+        <div>
+          <p class="lead" style="font-size:1rem;color:#5fd38a;margin-bottom:.5rem;">✓ ทำได้</p>
+          <ul class="check ok">
+            <li>Additional sign 1 อัน · 22×28 in</li>
+            <li>Logo บนป้าย ≤ 12×12 in</li>
+            <li>Branding Goo Goo Clash + Fortal</li>
+            <li>Loop video / key visual บนจอ</li>
+          </ul>
+        </div>
+        <div>
+          <p class="lead" style="font-size:1rem;color:#ff6b6b;margin-bottom:.5rem;">✕ ห้าม</p>
+          <ul class="check x">
+            <li>Logo บน official sign (SIGGRAPH ทำเอง)</li>
+            <li>ติดป้ายกับ booth drape</li>
+            <li>Logo บนจอเกิน 6×6 in</li>
+            <li>โฆษณานอกพื้นที่ booth</li>
+            <li>ป้ายเพิ่มเกิน 1 อัน</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 TIMELINE -->
+  <section class="slide">
+    <div class="inner" style="justify-content:center;">
+      <div class="kicker">06 · Timeline</div>
+      <h2>กำหนดส่ง <span class="accent">งานกราฟิก</span></h2>
+      <div class="timeline">
+        <div class="tl"><div class="dot"></div><div class="d">วันนี้</div><div class="l">12 พ.ค.<br>เริ่มออกแบบ</div></div>
+        <div class="tl hot"><div class="dot"></div><div class="d">1 มิ.ย.</div><div class="l">Custom request<br>(power/network)</div></div>
+        <div class="tl hot"><div class="dot"></div><div class="d">5 มิ.ย.</div><div class="l">🔴 Sign artwork<br>+ description LOCK</div></div>
+        <div class="tl"><div class="dot"></div><div class="d">ก.ค.</div><div class="l">พิมพ์ + ส่ง<br>Freeman</div></div>
+        <div class="tl"><div class="dot"></div><div class="d">20 ก.ค.</div><div class="l">โชว์จริง<br>@ LA 🎮</div></div>
+      </div>
+      <p class="lead" style="margin-top:3rem;text-align:center;align-self:center;">
+        ⏰ <b style="color:#fff">เหลือ ~3 สัปดาห์</b> ถึง deadline สำคัญ (5 มิ.ย.)</p>
+    </div>
+  </section>
+
+  <!-- 8 HANDOFF -->
+  <section class="slide">
+    <div class="inner" style="justify-content:center;">
+      <div class="kicker">07 · Handoff</div>
+      <h2>สรุป — <span class="accent">ทีม ART ส่งอะไรกลับมา</span></h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="num">REQUIRED</div>
+          <h3>Additional Sign Artwork</h3>
+          <ul class="check" style="margin-top:.5rem;">
+            <li>22×28 in · 150 DPI · PDF/PNG</li>
+            <li>Logo ≤ 12×12 in</li>
+            <li>ตาม brand kit (orange/blue/navy)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="num">OPTIONAL</div>
+          <h3>Booth / Screen Graphics</h3>
+          <ul class="check" style="margin-top:.5rem;">
+            <li>Loop video / key visual</li>
+            <li>Logo บนจอ ≤ 6×6 in</li>
+            <li>Spectator monitor content</li>
+          </ul>
+        </div>
+      </div>
+      <p class="lead" style="margin-top:2rem;align-self:center;text-align:center;">
+        📎 Reference mockup: <b class="blue">additional-sign.html</b> · 50-word desc + logo files แนบให้ทีม</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="counter"><b id="cur">1</b> / <span id="total">8</span></div>
+<div class="nav">
+  <button onclick="go(-1)">‹</button>
+  <button onclick="go(1)">›</button>
+</div>
+<div class="hint">← → หรือ Space เพื่อเลื่อน · F = fullscreen</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0; const total=slides.length;
+  document.getElementById('total').textContent=total;
+  function show(n){
+    slides[i].classList.remove('active');
+    i=Math.max(0,Math.min(total-1,n));
+    slides[i].classList.add('active');
+    document.getElementById('cur').textContent=i+1;
+    document.getElementById('progress').style.width=((i+1)/total*100)+'%';
+  }
+  function go(d){show(i+d);}
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '){go(1);e.preventDefault();}
+    if(e.key==='ArrowLeft'){go(-1);}
+    if(e.key==='Home'){show(0);}
+    if(e.key==='End'){show(total-1);}
+    if(e.key.toLowerCase()==='f'){
+      if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+  document.getElementById('deck').addEventListener('click',e=>{
+    if(e.target.closest('.nav'))return;
+    const x=e.clientX/window.innerWidth;
+    go(x>0.5?1:-1);
+  });
+  show(0);
+</script>
+</body>
+</html>
